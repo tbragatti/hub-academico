@@ -24,3 +24,9 @@ dist-ssr
 *.sw?
 *.env
 AGENTS.md
+
+# Gerado pelo "prisma skills sync"
+.agents/
+.claude/
+.cursor/
+.devin/
