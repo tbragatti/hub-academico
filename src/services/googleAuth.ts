@@ -14,8 +14,6 @@ export type CalendarEvent = {
   id: string
   summary: string
   start: string
-  end?: string
-  htmlLink?: string
 }
 
 export type NewCalendarCourse = {
@@ -67,7 +65,7 @@ const SESSION_STORAGE_KEY = 'hub-academico.google-session.v2'
 
 let scriptPromise: Promise<void> | null = null
 
-export function getGoogleClientId() {
+function getGoogleClientId() {
   return import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined
 }
 
@@ -93,7 +91,7 @@ export function getStoredSession(): GoogleSession | null {
   }
 }
 
-export function storeSession(session: GoogleSession) {
+function storeSession(session: GoogleSession) {
   localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(session))
 }
 
@@ -126,7 +124,6 @@ export async function signInWithGoogle(): Promise<GoogleSession> {
 
 export async function fetchUpcomingCalendarEvents(accessToken: string): Promise<CalendarEvent[]> {
   const params = new URLSearchParams({
-    calendarId: 'primary',
     maxResults: '8',
     orderBy: 'startTime',
     singleEvents: 'true',
@@ -151,8 +148,6 @@ export async function fetchUpcomingCalendarEvents(accessToken: string): Promise<
       id: string
       summary?: string
       start?: { dateTime?: string; date?: string }
-      end?: { dateTime?: string; date?: string }
-      htmlLink?: string
     }>
   }
 
@@ -160,8 +155,6 @@ export async function fetchUpcomingCalendarEvents(accessToken: string): Promise<
     id: event.id,
     summary: event.summary ?? 'Sem título',
     start: event.start?.dateTime ?? event.start?.date ?? '',
-    end: event.end?.dateTime ?? event.end?.date,
-    htmlLink: event.htmlLink,
   }))
 }
 

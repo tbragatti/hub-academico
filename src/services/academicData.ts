@@ -5,7 +5,6 @@ export type Course = {
   startTime: string
   durationMinutes: number
   absences: number
-  calendarEventId: string
 }
 
 export type AcademicData = {

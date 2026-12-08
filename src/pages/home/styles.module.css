@@ -7,17 +7,13 @@
 }
 .dashboard {
   display: grid;
-  grid-template-columns: minmax(300px, 0.9fr) minmax(520px, 1.55fr) minmax(
-      290px,
-      0.85fr
-    );
+  grid-template-columns: minmax(300px, 0.9fr) minmax(520px, 1.55fr);
   gap: 26px;
   align-items: start;
   text-align: left;
 }
 .summaryPanel,
-.agendaPanel,
-.pdfPanel {
+.agendaPanel {
   border: 1px solid #eadde0;
   border-radius: 20px;
   background: #fff;
@@ -28,10 +24,6 @@
 }
 .agendaPanel {
   padding: 30px;
-}
-.pdfPanel {
-  padding: 30px;
-  min-height: 540px;
 }
 .account {
   display: flex;
@@ -102,8 +94,7 @@
   margin: 30px 0 20px;
 }
 .panelHeading p,
-.agendaHeader p,
-.pdfPanel > p {
+.agendaHeader p {
   margin: 0 0 4px;
   color: #a55b70;
   font-size: 13px;
@@ -112,8 +103,7 @@
   text-transform: uppercase;
 }
 .panelHeading h1,
-.agendaHeader h2,
-.pdfPanel h2 {
+.agendaHeader h2 {
   margin: 0;
   color: #44373c;
   font-size: 24px;
@@ -331,37 +321,6 @@
 .calendarMessage {
   margin: 24px 0;
 }
-.pdfIcon {
-  width: 45px;
-  height: 45px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 17px;
-  border-radius: 13px;
-  color: #a7526b;
-  background: #f9e4e9;
-}
-.pdfEmpty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  padding: 52px 8px 10px;
-  color: #a98992;
-  text-align: center;
-}
-.pdfEmpty svg {
-  color: #d69aab;
-}
-.pdfEmpty strong {
-  color: #6b555d;
-  font-size: 14px;
-}
-.pdfEmpty span {
-  max-width: 210px;
-  font-size: 13px;
-  line-height: 1.5;
-}
 .overlay {
   position: fixed;
   z-index: 10;
@@ -474,13 +433,6 @@
   .dashboard {
     grid-template-columns: minmax(260px, 0.9fr) minmax(360px, 1.2fr);
   }
-  .pdfPanel {
-    grid-column: span 2;
-    min-height: auto;
-  }
-  .pdfEmpty {
-    padding: 25px 8px 8px;
-  }
 }
 @media (max-width: 650px) {
   .page {
@@ -489,12 +441,8 @@
   .dashboard {
     grid-template-columns: 1fr;
   }
-  .pdfPanel {
-    grid-column: auto;
-  }
   .summaryPanel,
-  .agendaPanel,
-  .pdfPanel {
+  .agendaPanel {
     padding: 18px;
   }
   .agendaHeader {
