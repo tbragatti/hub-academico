@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
-  FileText,
   LogOut,
   Plus,
   Settings2,
@@ -23,20 +22,16 @@ import {
   createRecurringCourseEvent,
   fetchUpcomingCalendarEvents,
   type CalendarEvent,
-} from "../../services/googleAuth";
+} from "../../services/googleCalendar";
+import {
+  CalendarEvents,
+  type CalendarStatus,
+} from "./components/CalendarEvents";
+import { CourseDialog, type CourseFormData } from "./components/CourseDialog";
+import { SemesterDialog } from "./components/SemesterDialog";
+import { Stat } from "./components/Stat";
+import { formatSchedule, getSemesterCountdown } from "./format";
 import styles from "./styles.module.css";
-
-const WEEKDAYS = [
-  { value: 1, label: "Seg" },
-  { value: 2, label: "Ter" },
-  { value: 3, label: "Qua" },
-  { value: 4, label: "Qui" },
-  { value: 5, label: "Sex" },
-  { value: 6, label: "Sáb" },
-  { value: 0, label: "Dom" },
-];
-
-type CalendarStatus = "loading" | "ready" | "error";
 
 export function HomePage() {
   const { logout, session } = useAuth();
@@ -277,21 +272,6 @@ export function HomePage() {
           <CalendarEvents status={calendarStatus} events={events} />
         </section>
 
-        <aside className={styles.pdfPanel}>
-          <div className={styles.pdfIcon}>
-            <FileText size={24} />
-          </div>
-          <p>Materiais de estudo</p>
-          <h2>Materiais das disciplinas</h2>
-          <div className={styles.pdfEmpty}>
-            <FileText size={34} />
-            <strong>Nenhum material por aqui</strong>
-            <span>
-              Em breve, você poderá adicionar materiais das suas disciplinas e
-              consultar seus resumos neste espaço.
-            </span>
-          </div>
-        </aside>
       </section>
 
       {isSemesterEditorOpen && (
@@ -310,293 +290,4 @@ export function HomePage() {
       )}
     </main>
   );
-}
-
-function Stat({
-  label,
-  value,
-  icon,
-}: {
-  label: string;
-  value: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div className={styles.stat}>
-      <span>{icon}</span>
-      <strong>{value}</strong>
-      <small>{label}</small>
-    </div>
-  );
-}
-
-function CalendarEvents({
-  status,
-  events,
-}: {
-  status: CalendarStatus;
-  events: CalendarEvent[];
-}) {
-  if (status === "loading")
-    return (
-      <p className={styles.calendarMessage}>
-        Buscando seus próximos compromissos...
-      </p>
-    );
-  if (status === "error")
-    return (
-      <p className={styles.calendarMessage}>
-        Não conseguimos carregar seus compromissos. Saia e entre novamente para
-        atualizar a permissão da agenda.
-      </p>
-    );
-  if (events.length === 0)
-    return (
-      <p className={styles.calendarMessage}>
-        Você não tem compromissos próximos.
-      </p>
-    );
-
-  return (
-    <ol className={styles.eventList}>
-      {events.map((event) => (
-        <li key={event.id}>
-          <CalendarDays size={18} />
-          <div>
-            <strong>{event.summary}</strong>
-            <time dateTime={event.start}>{formatEventDate(event.start)}</time>
-          </div>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-type CourseFormData = Pick<
-  Course,
-  "name" | "weekdays" | "startTime" | "durationMinutes"
->;
-
-function CourseDialog({
-  disabled,
-  onClose,
-  onSubmit,
-}: {
-  disabled: boolean;
-  onClose: () => void;
-  onSubmit: (data: CourseFormData) => Promise<void>;
-}) {
-  const [name, setName] = useState("");
-  const [weekdays, setWeekdays] = useState<number[]>([]);
-  const [startTime, setStartTime] = useState("08:00");
-  const [durationMinutes, setDurationMinutes] = useState(60);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!name.trim() || weekdays.length === 0) {
-      setError("Informe o nome e ao menos um dia de aula.");
-      return;
-    }
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      await onSubmit({
-        name: name.trim(),
-        weekdays,
-        startTime,
-        durationMinutes,
-      });
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error
-          ? submitError.message
-          : "Não foi possível cadastrar a cadeira.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  return (
-    <Dialog title="Adicionar disciplina" onClose={onClose}>
-      <form className={styles.form} onSubmit={submit}>
-        <label>
-          Nome da disciplina
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Ex.: Cálculo I"
-            autoFocus
-          />
-        </label>
-        <fieldset>
-          <legend>Em quais dias você tem aula?</legend>
-          <div className={styles.weekdays}>
-            {WEEKDAYS.map((day) => (
-              <label key={day.value}>
-                <input
-                  type="checkbox"
-                  checked={weekdays.includes(day.value)}
-                  onChange={() =>
-                    setWeekdays((current) =>
-                      current.includes(day.value)
-                        ? current.filter((value) => value !== day.value)
-                        : [...current, day.value],
-                    )
-                  }
-                />
-                <span>{day.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <div className={styles.formRow}>
-          <label>
-            Horário de início
-            <input
-              type="time"
-              value={startTime}
-              onChange={(event) => setStartTime(event.target.value)}
-            />
-          </label>
-          <label>
-            Duração da aula (minutos)
-            <input
-              type="number"
-              min="15"
-              step="15"
-              value={durationMinutes}
-              onChange={(event) =>
-                setDurationMinutes(Number(event.target.value))
-              }
-            />
-          </label>
-        </div>
-        {disabled && (
-          <p className={styles.formError}>
-            Informe primeiro quando o semestre termina.
-          </p>
-        )}
-        {error && <p className={styles.formError}>{error}</p>}
-        <div className={styles.formActions}>
-          <button type="button" onClick={onClose}>
-            Cancelar
-          </button>
-          <button
-            className={styles.primaryButton}
-            disabled={disabled || isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? "Adicionando..." : "Adicionar à agenda"}
-          </button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
-
-function SemesterDialog({
-  currentValue,
-  onClose,
-  onSave,
-}: {
-  currentValue: string;
-  onClose: () => void;
-  onSave: (value: string) => void;
-}) {
-  const [value, setValue] = useState(currentValue);
-  return (
-    <Dialog title="Quando termina o semestre?" onClose={onClose}>
-      <form
-        className={styles.form}
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (value) onSave(value);
-        }}
-      >
-        <label>
-          Data de término
-          <input
-            type="date"
-            min={new Date().toISOString().slice(0, 10)}
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            required
-            autoFocus
-          />
-        </label>
-        <p className={styles.dialogHint}>
-          Suas aulas serão adicionadas à agenda até essa data.
-        </p>
-        <div className={styles.formActions}>
-          <button type="button" onClick={onClose}>
-            Cancelar
-          </button>
-          <button className={styles.primaryButton} type="submit">
-            Salvar data de término
-          </button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
-
-function Dialog({
-  title,
-  children,
-  onClose,
-}: {
-  title: string;
-  children: React.ReactNode;
-  onClose: () => void;
-}) {
-  return (
-    <div className={styles.overlay} role="presentation" onMouseDown={onClose}>
-      <section
-        className={styles.dialog}
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onMouseDown={(event) => event.stopPropagation()}
-      >
-        <header>
-          <h2>{title}</h2>
-          <button
-            className={styles.iconButton}
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </header>
-        {children}
-      </section>
-    </div>
-  );
-}
-
-function getSemesterCountdown(semesterEnd: string | null) {
-  if (!semesterEnd) return "Definir";
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const end = new Date(`${semesterEnd}T00:00:00`);
-  const days = Math.ceil((end.getTime() - today.getTime()) / 86_400_000);
-  if (days < 0) return "Encerrado";
-  if (days === 0) return "Hoje";
-  return `${days} dias`;
-}
-
-function formatSchedule(course: Course) {
-  return `${course.weekdays.map((day) => WEEKDAYS.find((weekday) => weekday.value === day)?.label).join(", ")} · ${course.startTime}`;
-}
-
-function formatEventDate(value: string) {
-  if (!value) return "Data não informada";
-  return new Intl.DateTimeFormat("pt-BR", {
-    dateStyle: "short",
-    timeStyle: value.includes("T") ? "short" : undefined,
-  }).format(new Date(value));
 }
