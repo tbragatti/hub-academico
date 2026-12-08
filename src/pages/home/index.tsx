@@ -5,7 +5,6 @@ import {
   ChevronDown,
   ChevronUp,
   Clock3,
-  FileText,
   LogOut,
   Plus,
   Settings2,
@@ -106,7 +105,7 @@ export function HomePage() {
       );
     }
 
-    const calendarEventId = await createRecurringCourseEvent(
+    await createRecurringCourseEvent(
       session.accessToken,
       {
         ...input,
@@ -117,7 +116,6 @@ export function HomePage() {
       ...input,
       id: crypto.randomUUID(),
       absences: 0,
-      calendarEventId,
     };
 
     setAcademicData((current) => ({
@@ -277,21 +275,6 @@ export function HomePage() {
           <CalendarEvents status={calendarStatus} events={events} />
         </section>
 
-        <aside className={styles.pdfPanel}>
-          <div className={styles.pdfIcon}>
-            <FileText size={24} />
-          </div>
-          <p>Materiais de estudo</p>
-          <h2>Materiais das disciplinas</h2>
-          <div className={styles.pdfEmpty}>
-            <FileText size={34} />
-            <strong>Nenhum material por aqui</strong>
-            <span>
-              Em breve, você poderá adicionar materiais das suas disciplinas e
-              consultar seus resumos neste espaço.
-            </span>
-          </div>
-        </aside>
       </section>
 
       {isSemesterEditorOpen && (

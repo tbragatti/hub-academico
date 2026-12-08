@@ -10,9 +10,8 @@ Painel acadêmico desenvolvido em React para centralizar informações de estudo
 - Controle de faltas por cadeira e resumo automático do semestre.
 - Proteção da página inicial para usuários autenticados.
 - Persistência local de cadeiras, faltas e data de término do semestre.
-- Tema claro/escuro de acordo com a preferência do sistema.
 
-> Os dados acadêmicos são salvos apenas no navegador atual. A importação e o resumo de PDFs ainda serão disponibilizados em uma próxima etapa.
+> Os dados acadêmicos são salvos apenas no navegador atual.
 
 ## Tecnologias
 
