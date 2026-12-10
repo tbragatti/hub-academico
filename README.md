@@ -2,16 +2,13 @@
 
 Painel acadêmico desenvolvido em React para centralizar informações de estudo. A aplicação permite entrar com uma conta Google, organizar cadeiras e faltas e criar as rotinas de aula no Google Agenda.
 
-## Funcionalidades
+## Status
 
-- Autenticação com Google OAuth 2.0.
-- Leitura dos próximos oito eventos da agenda principal do Google.
-- Cadastro de cadeiras com aulas recorrentes criadas no Google Agenda.
-- Controle de faltas por cadeira e resumo automático do semestre.
-- Proteção da página inicial para usuários autenticados.
-- Persistência local de cadeiras, faltas e data de término do semestre.
+O projeto está sendo reconstruído a partir do **Redesign v2** do Figma. Nesta fase (Fase 0) a interface antiga foi removida e sobrou só a base:
 
-> Os dados acadêmicos são salvos apenas no navegador atual.
+- Login com Google (OAuth 2.0) e logout.
+- Rota protegida: a página inicial só abre para quem está logado.
+- Funções da Google Calendar API prontas em `src/services/googleCalendar.ts` para o calendário novo.
 
 ## Tecnologias
 
@@ -24,7 +21,7 @@ Painel acadêmico desenvolvido em React para centralizar informações de estudo
 
 ## Pré-requisitos
 
-- Node.js 20 ou superior
+- Node.js 22 ou superior (o Vite 8 não roda em versões antigas)
 - npm 10 ou superior
 - Uma conta Google e um projeto no Google Cloud
 
@@ -80,31 +77,22 @@ O Vite exibirá a URL local, normalmente `http://localhost:5173`. Abra-a no nave
 | `npm run build` | Faz a checagem de tipos e gera a build de produção em `dist/`. |
 | `npm run preview` | Serve localmente a última build de produção. |
 
-## Como usar
-
-1. Entre usando a conta Google autorizada.
-2. Consulte os próximos compromissos exibidos na seção **Google Agenda**.
-3. Defina a data de fim do semestre.
-4. Cadastre uma cadeira, seus dias, horário e duração para criar a rotina de aula no Google Agenda.
-5. Atualize as faltas de cada cadeira no resumo acadêmico.
-
 ## Estrutura do projeto
 
 ```text
 src/
-├── components/  # componentes do painel, modal e proteção de rota
-├── contexts/    # estado global de autenticação
-├── pages/       # telas de login e página inicial
+├── components/  # componentes reutilizáveis (hoje: ProtectedRoute)
+├── contexts/    # estado global de autenticação (useAuth)
+├── pages/       # telas de login e página inicial (provisórias)
 ├── routes/      # rotas públicas e protegidas
-├── services/    # integração OAuth e Google Calendar
-├── types/       # catálogo e tipos dos widgets
+├── services/    # login Google (googleAuth) e Google Agenda (googleCalendar)
 ├── main.tsx     # ponto de entrada da aplicação
-└── index.css    # estilos globais
+└── index.css    # reset global
 ```
 
 ## Autenticação e dados
 
-Após o login, a aplicação armazena no `localStorage` um token de acesso, sua expiração e os dados básicos do perfil. As cadeiras, faltas e data de encerramento do semestre também são guardadas localmente. A sessão é removida ao sair ou quando o token expira. Não há backend nem banco de dados nesta versão.
+Após o login, a aplicação armazena no `localStorage` um token de acesso, sua expiração e os dados básicos do perfil. A sessão é removida ao sair ou quando o token expira. Não há backend nem banco de dados nesta versão.
 
 Se a agenda não carregar, saia e entre novamente para solicitar um token novo. Verifique também se a Calendar API está ativada, se a origem atual está autorizada no cliente OAuth e se sua conta está cadastrada como usuária de teste, quando aplicável.
 
